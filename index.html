@@ -6,80 +6,38 @@
   <title>Mobile Inspector Launcher</title>
   <script src="https://components.connect.trimble.com/trimble-connect-workspace-api/index.js"></script>
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
+    html, body {
       margin: 0;
-      background-color: #f4f5f7;
-      color: #252a2e;
-      text-align: center;
-      padding: 20px;
-      box-sizing: border-box;
-    }
-    .card {
-      background: #ffffff;
-      padding: 32px;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-      max-width: 400px;
+      padding: 0;
       width: 100%;
+      height: 100%;
+      overflow: hidden;
     }
-    h2 {
-      margin-top: 0;
-      font-size: 20px;
-    }
-    p {
-      color: #5a626a;
-      font-size: 14px;
-      line-height: 1.5;
-      margin-bottom: 24px;
-    }
-    .btn {
-      display: inline-block;
-      background-color: #0063a3;
-      color: #ffffff;
-      text-decoration: none;
-      padding: 12px 24px;
-      border-radius: 4px;
-      font-weight: 600;
-      font-size: 14px;
+    iframe {
+      width: 100%;
+      height: 100%;
       border: none;
-      cursor: pointer;
-    }
-    .btn:hover {
-      background-color: #004f82;
+      display: block;
     }
   </style>
 </head>
 <body>
 
-<iframe src="https://mobileinspector.app" style="width:100vw;height:100vh;border:none;"></iframe>
-
+  <iframe src="https://mobileinspector.app" allow="camera; microphone; geolocation; clipboard-read; clipboard-write"></iframe>
 
   <script>
-    const targetUrl = "https://mobileinspector.app";
-
     async function initTrimbleExtension() {
       if (!window.TrimbleConnectWorkspace) return;
 
       try {
-        // 1. Connect to Trimble Connect
         const api = await TrimbleConnectWorkspace.connect(
           window.parent,
           (event, args) => {
-            // 3. Open Mobile Inspector when the left-pane menu item is clicked
-            if (event === "extension.command" && args.data === "open_mobile_inspector") {
-              window.open(targetUrl, "_blank", "noopener,noreferrer");
-            }
+            // Trimble Connect automatically opens the extension panel when the menu icon is clicked
           },
           30000
         );
 
-        // 2. Register the left-pane icon and label
         await api.ui.setMenu({
           title: "Mobile Inspector",
           icon: "https://cdn.jsdelivr.net/npm/@thesvg/static@latest/dist/svg/trimble/default.svg",
@@ -92,7 +50,6 @@
 
     initTrimbleExtension();
   </script>
-
 
 </body>
 </html>
