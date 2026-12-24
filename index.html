@@ -68,18 +68,36 @@
   <script>
     const targetUrl = "https://mobileinspector.app";
 
-    if (window.TrimbleConnectWorkspace) {
-      TrimbleConnectWorkspace.connect(
-        window.parent,
-        (event, data) => {},
-        30000
-      ).catch(() => {});
+    async function initTrimbleExtension() {
+      if (!window.TrimbleConnectWorkspace) return;
+
+      try {
+        // 1. Connect to Trimble Connect
+        const api = await TrimbleConnectWorkspace.connect(
+          window.parent,
+          (event, args) => {
+            // 3. Open Mobile Inspector when the left-pane menu item is clicked
+            if (event === "extension.command" && args.data === "open_mobile_inspector") {
+              window.open(targetUrl, "_blank", "noopener,noreferrer");
+            }
+          },
+          30000
+        );
+
+        // 2. Register the left-pane icon and label
+        await api.ui.setMenu({
+          title: "Mobile Inspector",
+          icon: "https://cdn.jsdelivr.net/npm/@thesvg/static@latest/dist/svg/trimble/default.svg",
+          command: "open_mobile_inspector"
+        });
+      } catch (err) {
+        console.error("Trimble Connect API error:", err);
+      }
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      window.open(targetUrl, "_blank", "noopener,noreferrer");
-    });
+    initTrimbleExtension();
   </script>
+
 
 </body>
 </html>
