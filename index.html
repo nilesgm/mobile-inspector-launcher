@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile Inspector Launcher</title>
+  <script src="https://components.connect.trimble.com/trimble-connect-workspace-api/index.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      background-color: #f4f5f7;
+      color: #252a2e;
+      text-align: center;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .card {
+      background: #ffffff;
+      padding: 32px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      max-width: 400px;
+      width: 100%;
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 20px;
+    }
+    p {
+      color: #5a626a;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+    .btn {
+      display: inline-block;
+      background-color: #0063a3;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background-color: #004f82;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>Mobile Inspector</h2>
+    <p>Opening Mobile Inspector in a new browser tab. If it didn't open automatically, click the button below.</p>
+    <a href="https://mobileinspector.app" target="_blank" rel="noopener noreferrer" class="btn">
+      Launch Mobile Inspector
+    </a>
+  </div>
+
+  <script>
+    const targetUrl = "https://mobileinspector.app";
+
+    if (window.TrimbleConnectWorkspace) {
+      TrimbleConnectWorkspace.connect(
+        window.parent,
+        (event, data) => {},
+        30000
+      ).catch(() => {});
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      window.open(targetUrl, "_blank", "noopener,noreferrer");
+    });
+  </script>
+
+</body>
+</html>
