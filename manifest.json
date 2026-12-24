@@ -1,0 +1,7 @@
+{
+  "title": "Mobile Inspector",
+  "icon": "https://mobileinspector.app",
+  "url": "https://nilesgm.github.io/mobile-inspector-launcher/",
+  "description": "Launches Mobile Inspector in a new tab",
+  "enabled": true
+}
