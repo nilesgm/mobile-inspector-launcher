@@ -1,7 +1,8 @@
 {
   "title": "Mobile Inspector",
-  "icon": "https://cdn.jsdelivr.net/npm/@thesvg/static@latest/dist/svg/trimble/default.svg",
-  "url": "https://nilesgm.github.io/mobile-inspector-launcher/",
+  "icon": "https://jsdelivr.net",
+  "url": "https://github.io",
   "description": "Launches Mobile Inspector in a new tab",
+  "extensionType": ["project"],
   "enabled": true
 }
