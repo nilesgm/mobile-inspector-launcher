@@ -3,53 +3,81 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mobile Inspector Launcher</title>
-  <script src="https://components.connect.trimble.com/trimble-connect-workspace-api/index.js"></script>
+  <title>Mobile Inspector</title>
+  <script src="https://trimble.com"></script>
   <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-    }
-    iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
+    body { font-family: sans-serif; margin: 0; padding: 16px; background: #f4f5f7; }
+    .box { background: #fff; padding: 16px; border-radius: 6px; max-width: 600px; margin: auto; }
+    .btn { background: #0063a3; color: #fff; padding: 8px 14px; text-decoration: none; border-radius: 4px; border: none; cursor: pointer; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; }
   </style>
 </head>
 <body>
-
-  <iframe src="https://mobileinspector.app" allow="camera; microphone; geolocation; clipboard-read; clipboard-write"></iframe>
-
+  <div class="box">
+    <div class="row">
+      <strong>Mobile Inspector</strong>
+      <a href="https://mobileinspector.app" target="_blank" rel="noopener noreferrer" class="btn">Launch App</a>
+    </div>
+    <div style="margin: 12px 0;">
+      <button id="backBtn" class="btn" style="display:none;">Back</button>
+      <span id="pathLabel">Project Files</span>
+    </div>
+    <div id="items">Loading...</div>
+  </div>
   <script>
-    async function initTrimbleExtension() {
-      if (!window.TrimbleConnectWorkspace) return;
+    const apiBase = "https://trimble.com";
+    let token = "", stack = [];
 
-      try {
-        const api = await TrimbleConnectWorkspace.connect(
-          window.parent,
-          (event, args) => {
-            // Trimble Connect automatically opens the extension panel when the menu icon is clicked
-          },
-          30000
-        );
-
-        await api.ui.setMenu({
-          title: "Mobile Inspector",
-          icon: "https://cdn.jsdelivr.net/npm/@thesvg/static@latest/dist/svg/trimble/default.svg",
-          command: "open_mobile_inspector"
-        });
-      } catch (err) {
-        console.error("Trimble Connect API error:", err);
-      }
+    async function loadFolder(id) {
+      const box = document.getElementById("items");
+      box.innerHTML = "Loading...";
+      const res = await fetch(`${apiBase}/folders/${id}/items`, { headers: { Authorization: `Bearer ${token}` } });
+      const data = await res.json();
+      box.innerHTML = "";
+      data.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "row";
+        div.innerHTML = `<span>${item.type === "FOLDER" ? "📁" : "📄"} ${item.name}</span>`;
+        const btn = document.createElement("button");
+        btn.className = "btn";
+        btn.textContent = item.type === "FOLDER" ? "Open" : "Download";
+        btn.onclick = () => item.type === "FOLDER" ? openDir(item.id) : getFile(item.id);
+        div.appendChild(btn);
+        box.appendChild(div);
+      });
     }
 
-    initTrimbleExtension();
-  </script>
+    function openDir(id) {
+      stack.push(id);
+      document.getElementById("backBtn").style.display = stack.length > 1 ? "inline" : "none";
+      loadFolder(id);
+    }
 
+    document.getElementById("backBtn").onclick = () => {
+      stack.pop();
+      document.getElementById("backBtn").style.display = stack.length > 1 ? "inline" : "none";
+      loadFolder(stack[stack.length - 1]);
+    };
+
+    async function getFile(id) {
+      const res = await fetch(`${apiBase}/files/${id}/downloadurl`, { headers: { Authorization: `Bearer ${token}` } });
+      const { url } = await res.json();
+      window.open(url, "_blank");
+    }
+
+    (async () => {
+      const api = await TrimbleConnectWorkspace.connect(window.parent, (e, a) => {
+        if (e === "extension.command") window.open("https://mobileinspector.app", "_blank");
+      }, 30000);
+      await api.ui.setMenu({
+        title: "Mobile Inspector",
+        icon: "https://jsdelivr.net",
+        command: "open_mi"
+      });
+      token = await api.extension.requestPermission("accesstoken");
+      const proj = await api.project.getProject();
+      openDir(proj.rootId);
+    })();
+  </script>
 </body>
 </html>
